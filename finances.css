@@ -1,0 +1,310 @@
+.pay-allocation {
+    grid-column: span 12;
+    margin: none;
+}
+
+.allocation-label {
+    color: #f3f4f6c4;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.allocation-input {
+    width: 80px;
+    font-weight: bold;
+    background: none;
+    border: none;
+    color: brgba(0, 0, 0, 0.789)
+}
+
+.balance-breakdown {
+    grid-column: span 12;
+}
+
+.balance-section {
+    border: 1px solid;
+}
+
+.balance-bar {
+    width: 100%;
+    height: 12px;
+    margin-bottom: 1px;
+    overflow: hidden;
+}
+
+.balance-fill {
+    height: 100%;
+    background: seagreen;
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+}
+
+.balance-label {
+    color: #f3f4f6c4;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.balance-input {
+    width: 80px;
+    font-weight: bold;
+    background: none;
+    border: none;
+    color: brgba(0, 0, 0, 0.789)
+}
+
+.total-section {
+    padding-top: 2px;
+    padding-bottom: 2px;
+    border: 1px solid;
+    border-top: none;
+}
+
+.total-text {
+    font-size: 1.2rem;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.total-bar {
+    height: 35px;
+    background: seagreen;
+}
+
+.total-fill {
+    width: 100%;
+    height: 100%;
+}
+
+.outgoings-bar {
+    display: flex;
+    width: 100%;
+    height: 25px;
+    overflow: hidden;
+    background: #ddd;
+    border: 1px solid;
+    margin-top: 15px;
+}
+
+.outgoing-section {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.outgoing-section label {
+    font-size: 11px;
+    vertical-align: middle;
+}
+
+.bar-axis {
+    position: relative;
+    width: 100%;
+    box-sizing: border-box;
+    margin-bottom: 25px;
+}
+
+.axis-tick {
+    position: absolute;
+    text-align: center;
+    font-size: 10px;
+}
+
+.axis-tick:first-child {
+    transform: translateX(0);
+}
+
+.axis-tick:last-child {
+    transform: translateX(-100%);
+}
+
+.tick-line {
+    width: 1px;
+    height: 6px;
+    background: black;
+}
+
+.pay-bar {
+    width: 100%;
+    height: 25px;
+    border: 1px solid;
+    border-top: none;
+    box-sizing: border-box;
+}
+
+.pay-bar label {
+    font-size: 11px;
+}
+
+.pay-fill {
+    height: 100%;
+    background: turquoise;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+}
+
+.out-sliders {
+    grid-column: span 12;
+}
+
+.slider-row label {
+    font-size: 12px;
+}
+.slider-row input {
+    width: 100%;
+}
+
+.year-view {
+    grid-column: span 6;
+}
+
+.month-view {
+    grid-column: span 6;
+}
+
+.stats {
+    display: flex;
+    gap: 1rem;
+}
+
+.stat {
+    flex: 1;
+    padding: 5px;
+    border-radius: 8px;
+    
+}
+
+.value {
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
+.daily-text label{
+    font-weight: bold;
+}
+
+.work-schedule {
+    grid-column: span 12;
+}
+
+.work-schedule table {
+    border: 1px solid;
+    border-collapse: collapse;
+    width: 100%;
+}
+
+.work-schedule th {
+    border: 1px solid;
+}
+
+.work-schedule td {
+    border: 1px solid;
+    position: relative;
+}
+
+.work-table td.not-worked {
+    text-align: center;
+    vertical-align: middle;
+}
+
+.work-table td.worked {
+    vertical-align: top;
+}
+
+.work-date {
+    position: absolute;
+    top: 2px;
+    left: 5px;
+    font-size: 11px;
+    font-weight: bold;
+    color: rgba(237, 30, 30, 0.941);
+}
+
+.work-table select {
+    background: none;
+    border: none;
+}
+
+.work-table td.worked input,
+.work-table td.worked select {
+    display: block;
+    width: 100%;
+    text-align: center;
+    border: none;
+    background: rgba(158, 189, 172, 0.173)
+}
+
+.pay-text {
+    margin-top: 5px;
+    background: rgba(158, 189, 172, 0.173);
+}
+
+.pay-display {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 5px;
+    grid-column: span 12;
+}
+
+.pay-tracker {
+    grid-column: span 4;
+    overflow: hidden;
+}
+
+.pay-display-table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+}
+
+.pay-date-col {
+    width: 25%;
+}
+
+.money-col {
+    width: 18.75%;
+}
+
+.pay-display-table th, .pay-display-table td {
+    font-size: 14px;
+    text-align: center;
+    vertical-align: middle;
+    padding: 3px;
+    overflow: hidden;
+}
+
+.pay-display-table td {
+    font-size: 12px;
+}
+
+.pay-display-table input { 
+    background: none;
+    border: none;
+    text-align: center;
+    max-width: 100%;
+    box-sizing: border-box;
+    font-size: 12px;
+}
+
+.cumulative-value {
+    font-size: 0.8em;
+    opacity: 0.7;
+}
+
+.pay-display-chart {
+    grid-column: span 8;
+    border: 1px solid rgb(0, 0, 0, 0);
+}
+
+.pay-display-chart canvas {
+    width: 100%;
+}
+
+.pay-display-chart button {
+    background: rgba(0, 0, 0, 0.2);
+    border: none;
+}

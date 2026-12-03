@@ -1,0 +1,50 @@
+<head>
+  <link rel="stylesheet" href="dashboard.css">
+  <link rel="stylesheet" href="workout-page.css">
+  <link rel="stylesheet" href="logout.css">
+  <title>Workout Page</title>
+</head>
+
+<body>
+    <button id="logout-button" class="logout-button">Log Out</button>
+    <h1>Workout Schedule</h1>
+
+    <div>
+        <h1 class="link-headers">
+            <a href="index.html" style="color:var(--input-text)">Home Page</a>
+            <a href="finances.html" style="color:var(--input-text)">Finances</a>
+            <a href="uni-page.html" style="color:var(--input-text)">Uni Grade Tracker</a>
+            <a href="meal-planner.html" style="color:var(--input-text)">Meal Planner</a>
+            <u class="current-page-header">Workouts</u>
+        </h1>
+    </div>
+
+<div class="page-layout">
+    <aside class="sidebar left-sidebar">
+
+    </aside>
+
+    <div class="dashboard">
+        <div class="card workout-types">
+            <h2 style="font-size: 30px">Workouts</h2>
+            <h2>x2 sets of 10 reps</h2>
+            
+            <div id="workout-container"></div>
+            
+        </div>
+
+        <div class="card workout-schedule">
+            <h2>Workout Timetable</h2>
+
+            <div id="schedule-container"></div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+<script src="shared-data.js"></script>
+<script src="auth.js"></script>
+<script src="logout.js"></script>
+<script src="workout-page.js"></script>
+</body>

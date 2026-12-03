@@ -1,0 +1,49 @@
+<head>
+  <link rel="stylesheet" href="dashboard.css">
+  <link rel="stylesheet" href="meal-planner.css">
+  <link rel="stylesheet" href="logout.css">
+  <title>Meal Planner</title>
+</head>
+
+<body>
+    <button id="logout-button" class="logout-button">Log Out</button>
+    <h1> Meal Planner</h1>
+    <div>
+        <h1 class="link-headers">
+            <a href="index.html" style="color:var(--input-text)">Home Page</a>
+            <a href="finances.html" style="color:var(--input-text)">Finances</a>
+            <a href="uni-page.html" style="color:var(--input-text)">Uni Grade Tracker</a>
+            <u class="current-page-header">Meal Planner</u>
+            <a href="workout-page.html" style="color:var(--input-text)">Workouts</a>
+        </h1>
+    </div>
+    <div class="page-layout">
+        <aside class="sidebar left-sidebar">
+            <div class="card ingredients">
+                <h2>Ingredients:</h2>
+                <div id="ingredients-container"></div>
+            </div>
+        </aside>
+
+        <div class="dashboard">
+            
+            <div class="card meal-plan">
+                <h2>Meal Plan for Week</h2>
+
+                <div id="meal-plan-container"></div>
+            </div>
+
+            <div class="card meal-selection">
+                <h2 style="font-size: 30px">Meals</h2>
+            
+                <div id="meal-container"></div>
+            </div>
+        </div>
+    </div>
+</body>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+<script src="shared-data.js"></script>
+<script src="logout.js"></script>
+<script src="meal-planner.js"></script>
