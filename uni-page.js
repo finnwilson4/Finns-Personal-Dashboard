@@ -11,6 +11,7 @@ const elements = {
     gradeContainer: document.querySelector("#grade-table-container"),
     courseContainer: document.querySelector("#course-grade-container"),
     yearContainer: document.querySelector("#year-grade-container"),
+    year4CoursePlotContainer: document.querySelector("#year4-course-plot-container"),
     timetableContainer: document.querySelector("#timetable"),
     moduleContainer: document.querySelector("#module-container"),
     slidersContainer: document.querySelector("#year4-sliders"),
@@ -215,9 +216,7 @@ function generateModuleDescription() {
 function getYear4ScenarioGrade(remainingMark) {
 
     return modules.reduce((yearTotal, mod) => {
-
         const moduleScore = mod.components.reduce((sum, c) => {
-
             const mark =
                 c.completed
                     ? c.achieved
@@ -282,7 +281,6 @@ function getRequiredYear4Mark(target) {
         : `${required.toFixed(2)}%`;
 }
 
-
 function generateY4Targets() {
     
     const worst = getCourseScenarioGrade(40);
@@ -318,6 +316,142 @@ function generateY4Targets() {
             `)
             .join("")}
         </table>
+    `;
+}
+
+function getYear4AssignmentAverage(remainingMark) {
+    let totalMarks = 0;
+    let assignmentCount = 0;
+
+    modules.forEach(mod => {
+        mod.components.forEach(c => {
+            if (!c.completed) {
+                totalMarks += remainingMark;
+                assignmentCount++;
+            }
+        });
+    });
+
+    return assignmentCount === 0 ? 0 : totalMarks / assignmentCount;
+}
+
+function generateYear4CoursePlot() {
+
+    const points = Array.from({ length: 101 }, (_, mark) => ({
+        average: getYear4AssignmentAverage(mark),
+        course: getCourseScenarioGrade(mark)
+    }));
+
+    const hasRemaining = modules.some(mod => mod.components.some(c => !c.completed));
+
+    if (!hasRemaining) {
+        const finalGrade = getCourseScenarioGrade(0);
+
+        elements.year4CoursePlotContainer.innerHTML =
+            `<p>All assignments completed. Your overall degree grade
+            is ${finalGrade.toFixed(2)}%.</p>`;
+        return;
+    }
+
+    // Graph dimensions
+    const width = 700;
+    const height = 145;
+    const margin = { top: 5, right: 10, bottom: 30, left: 40 };
+
+    const plotWidth = width - margin.left - margin.right;
+    const plotHeight = height - margin.top - margin.bottom;
+
+    // X-axis: average mark across outstanding assignments
+    const xMin = 0;
+    const xMax = 100;
+
+    // Y-axis: overall degree grade, rounded to nearest multiple of 5
+    const yMin = Math.floor(Math.min(...points.map(p => p.course)) / 5) * 5;
+    const yMax = Math.ceil(Math.max(...points.map(p => p.course)) / 5) * 5;
+
+    const safeYMin = yMin === yMax ? yMin - 5 : yMin;
+    const safeYMax = yMin === yMax ? yMax + 5 : yMax;
+
+    const scaleX = value => margin.left + ((value - xMin) / (xMax - xMin)) * plotWidth;
+    const scaleY = value => margin.top + ((safeYMax - value) / (safeYMax - safeYMin)) * plotHeight;
+
+    // Generate graph line
+    const linePoints = points.map(p => `${scaleX(p.average)},${scaleY(p.course)}`).join(" ");
+
+    // Generate gridlines and labels
+    let grid = "";
+
+    // X-axis ticks every 20%
+    for (let value = 0; value <= 100; value += 20) {
+        const x = scaleX(value);
+
+        grid += `
+            <line
+                x1="${x}" y1="${margin.top}"
+                x2="${x}" y2="${margin.top + plotHeight}"
+                stroke="currentColor"
+                opacity="0.1"
+            />
+
+            <text
+                x="${x}"
+                y="${margin.top + plotHeight + 10}"
+                text-anchor="middle"
+                font-size="8"
+            >${value}%</text>
+        `;
+    }
+
+    // Y-axis ticks fixed at multiples of 5
+    for (let value = safeYMin; value <= safeYMax; value += 5) {
+        const y = scaleY(value);
+
+        grid += `
+            <line
+                x1="${margin.left}" y1="${y}"
+                x2="${margin.left + plotWidth}" y2="${y}"
+                stroke="currentColor"
+                opacity="0.1"
+            />
+
+            <text
+                x="${margin.left - 5}"
+                y="${y + 4}"
+                text-anchor="end"
+                fill="currentColor"
+                font-size="8"
+            >${value}%</text>
+        `;
+    }
+
+    // Render graph
+    elements.year4CoursePlotContainer.innerHTML = `
+        <svg
+            viewBox="0 0 ${width} ${height}"
+            style="width:100%; height:auto; display:block;"
+        >
+            ${grid}
+
+            <polyline
+                points="${linePoints}"
+                stroke="#16bb00"
+                stroke-width="1"
+            />
+
+            <text
+                x="${margin.left + plotWidth / 2}"
+                y="${height - 5}"
+                text-anchor="middle"
+                font-size="10"
+            >Average Outstanding Assignment Mark (%)</text>
+
+            <text
+                y="${margin.left - 45}"
+                transform="translate(16, ${margin.top + plotHeight / 2}) rotate(-90)"
+                text-anchor="middle"
+                font-size="10"
+            >Overall Degree Grade (%)</text>
+        </svg>
     `;
 }
 
@@ -484,6 +618,7 @@ async function loadUniData() {
 async function refreshGrades() {
     updateProgressStats();
     generateY4Targets();
+    generateYear4CoursePlot();
     await saveUniData();
 }
 
