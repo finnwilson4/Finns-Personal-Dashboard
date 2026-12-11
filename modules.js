@@ -13,7 +13,7 @@ export const modules = [
         },
         {
             name: "Imaging / Data Processing 4019",
-            lecturer: "Name Here",
+            lecturer: "Frazer Pearce",
             weight: 20/120,
             lectureDays: [
                 {day: "Tuesday", start: "10:00", end:"12:00"},
@@ -29,7 +29,7 @@ export const modules = [
         },
         {
             name: "Astro Research Techs  4020",
-            lecturer: "Omar Almaini",
+            lecturer: "Megan Grey, Omar Almaini",
             weight: 20/120,
             lectureDays: [
                 {day: "", start: "", end:""},
@@ -58,7 +58,7 @@ export const modules = [
         },
         {
             name: "Project",
-            lecturer: "Name Here",
+            lecturer: "Alexy Potapov, Penny Gowland",
             weight: 50/120,
             lectureDays: [
                 {day: "", start: "", end:""},
