@@ -54,42 +54,6 @@ function updateProgressStats() {
     `;
 }
 
-function getLecturesForDay(day) {
-    return modules.flatMap(module =>
-        module.lectureDays
-            .filter(l => l.day === day)
-            .map(l => ({
-                module: module.name,
-                start: l.start,
-                end: l.end
-            }))
-    )
-    .sort((a, b) => a.start.localeCompare(b.start));
-    
-}
-
-function generateTimetable() {
-
-    elements.timetableContainer.innerHTML = `
-        <table class="uni-timetable">
-            <tr>
-                ${weekdays.map(day => `<th>${day}</th>`).join("")}
-            </tr>
-            <tr>
-                ${weekdays.map(day => `
-                    <td class="uni-timetable">
-                        ${
-                        getLecturesForDay(day)
-                        .map(l => `${l.module}<br>${l.start}-${l.end}`)
-                        .join("<hr>")
-                        }
-                    </td>
-                `).join("")}
-            </tr>
-        </table>
-    `;
-}
-
 function renderYear4Sliders() {
     elements.slidersContainer.innerHTML = modules.map((mod, mIndex) => `
         <div class="card">
@@ -159,7 +123,7 @@ function generateModuleDescription() {
             const dueClass = daysRemaining < 5 ? "urgent" : daysRemaining < 14 ? "close" : "safe";
             return `
                 <tr>
-                    <td style="width: 35%;">
+                    <td style="width: 42%;">
                     <label>
                         <input
                             type="checkbox"
@@ -169,8 +133,9 @@ function generateModuleDescription() {
                             ${component.completed ? "checked" : ""}
                         >${component.name}</label>
                         </td>
-                    <td style="width: 5%;">
+                    <td style="width: 12.5%;">
                         <input
+                            style="width: 100%"
                             type="number"
                             min="0"
                             max="100"
@@ -180,16 +145,20 @@ function generateModuleDescription() {
                             data-component="${cIndex}"
                         />
                     </td>
-                    <td style="width: 5%; text-align: center">${component.weight}%</td>
-                    <td style="width: 50%; text-align: right;">Due:
-                        <input
-                            type="date"
-                            value="${component.due}"
-                            class="due-date"
-                            data-module="${mIndex}"
-                            data-component="${cIndex}"
-                        />
-                        <br><span class="${dueClass}">${daysRemaining.toFixed(0)} Days Left</span>
+                    <td style="width: 2.5%; text-align: center;">${component.weight}%</td>
+                    <td style="width: 38%; text-align: right;">
+                        ${component.completed
+                            ? "Due: Complete"
+                            : `Due:
+                                <input
+                                    type="date"
+                                    value="${component.due}"
+                                    class="due-date"
+                                    data-module="${mIndex}"
+                                    data-component="${cIndex}"
+                                />
+                                <br><span class="${dueClass}">${daysRemaining.toFixed(0)} Days Left</span>`
+                        }
                     </td>
                 </tr>
             `;
@@ -721,7 +690,6 @@ async function refreshGrades() {
 
 function updateUniPage() {
     refreshGrades();
-    generateTimetable();
     generateDeadlines();
     renderYear4Sliders();
     generateModuleDescription();
