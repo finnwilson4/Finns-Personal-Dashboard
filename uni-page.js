@@ -54,42 +54,6 @@ function updateProgressStats() {
     `;
 }
 
-function getLecturesForDay(day) {
-    return modules.flatMap(module =>
-        module.lectureDays
-            .filter(l => l.day === day)
-            .map(l => ({
-                module: module.name,
-                start: l.start,
-                end: l.end
-            }))
-    )
-    .sort((a, b) => a.start.localeCompare(b.start));
-    
-}
-
-function generateTimetable() {
-
-    elements.timetableContainer.innerHTML = `
-        <table class="uni-timetable">
-            <tr>
-                ${weekdays.map(day => `<th>${day}</th>`).join("")}
-            </tr>
-            <tr>
-                ${weekdays.map(day => `
-                    <td class="uni-timetable">
-                        ${
-                        getLecturesForDay(day)
-                        .map(l => `${l.module}<br>${l.start}-${l.end}`)
-                        .join("<hr>")
-                        }
-                    </td>
-                `).join("")}
-            </tr>
-        </table>
-    `;
-}
-
 function renderYear4Sliders() {
     elements.slidersContainer.innerHTML = modules.map((mod, mIndex) => `
         <div class="card">
@@ -159,7 +123,7 @@ function generateModuleDescription() {
             const dueClass = daysRemaining < 5 ? "urgent" : daysRemaining < 14 ? "close" : "safe";
             return `
                 <tr>
-                    <td style="width: 35%;">
+                    <td style="width: 42%;">
                     <label>
                         <input
                             type="checkbox"
@@ -169,8 +133,9 @@ function generateModuleDescription() {
                             ${component.completed ? "checked" : ""}
                         >${component.name}</label>
                         </td>
-                    <td style="width: 5%;">
+                    <td style="width: 12.5%;">
                         <input
+                            style="width: 100%"
                             type="number"
                             min="0"
                             max="100"
@@ -180,16 +145,20 @@ function generateModuleDescription() {
                             data-component="${cIndex}"
                         />
                     </td>
-                    <td style="width: 5%; text-align: center">${component.weight}%</td>
-                    <td style="width: 50%; text-align: right;">Due:
-                        <input
-                            type="date"
-                            value="${component.due}"
-                            class="due-date"
-                            data-module="${mIndex}"
-                            data-component="${cIndex}"
-                        />
-                        <br><span class="${dueClass}">${daysRemaining.toFixed(0)} Days Left</span>
+                    <td style="width: 2.5%; text-align: center;">${component.weight}%</td>
+                    <td style="width: 38%; text-align: right;">
+                        ${component.completed
+                            ? "Due: Complete"
+                            : `Due:
+                                <input
+                                    type="date"
+                                    value="${component.due}"
+                                    class="due-date"
+                                    data-module="${mIndex}"
+                                    data-component="${cIndex}"
+                                />
+                                <br><span class="${dueClass}">${daysRemaining.toFixed(0)} Days Left</span>`
+                        }
                     </td>
                 </tr>
             `;
@@ -335,13 +304,52 @@ function getYear4AssignmentAverage(remainingMark) {
     return assignmentCount === 0 ? 0 : totalMarks / assignmentCount;
 }
 
+function getCurrentSliderScenario() {
+    let year4Grade = 0;
+    let outstandingMarks = 0;
+    let outstandingWeight = 0;
+
+    modules.forEach(mod => {
+        mod.components.forEach(c => {
+
+            // Combined module and component weighting
+            const weight = mod.weight * (c.weight / 100);
+
+            const mark = c.completed
+                ? Number(c.achieved ?? 0)
+                : Number(c.value ?? 0);
+
+            // Calculate the weighted Year 4 grade
+            year4Grade += mark * (weight / 100);
+
+            // Only outstanding assignments contribute to the X-axis average
+            if (!c.completed) {
+                outstandingMarks += mark * weight;
+                outstandingWeight += weight;
+            }
+        });
+    });
+
+    const average = outstandingWeight === 0
+        ? 0
+        : outstandingMarks / outstandingWeight;
+
+    // Calculate the overall degree grade
+    const courseGrade = grades.reduce((total, year, index) => {
+        if (index === 3) {return total + year4Grade * (year.weight / 100);}
+        return total + (year.grade ?? 0) * (year.weight / 100);
+    }, 0);
+
+    return {average, year4: year4Grade, course: courseGrade};
+}
+
 function generateYear4CoursePlot() {
 
     const points = Array.from({ length: 101 }, (_, mark) => ({
         average: getYear4AssignmentAverage(mark),
         course: getCourseScenarioGrade(mark)
     }));
-
+    const current = getCurrentSliderScenario();
     const hasRemaining = modules.some(mod => mod.components.some(c => !c.completed));
 
     if (!hasRemaining) {
@@ -374,6 +382,11 @@ function generateYear4CoursePlot() {
 
     const scaleX = value => margin.left + ((value - xMin) / (xMax - xMin)) * plotWidth;
     const scaleY = value => margin.top + ((safeYMax - value) / (safeYMax - safeYMin)) * plotHeight;
+
+    const markerX = scaleX(current.average);
+    const markerY = scaleY(getCourseScenarioGrade(current.average));
+
+    console.log("scale:",scaleX, scaleY, "markers:", markerX, markerY)
 
     // Generate graph line
     const linePoints = points.map(p => `${scaleX(p.average)},${scaleY(p.course)}`).join(" ");
@@ -438,6 +451,33 @@ function generateYear4CoursePlot() {
                 stroke-width="1"
             />
 
+            <circle
+                cx="${markerX}"
+                cy="${markerY}"
+                r="2"
+                fill="#3b82f6"
+                stroke="white"
+                stroke-width="2"
+            />
+
+            <line
+                x1="${markerX - 2}"
+                y1="${markerY}"
+                x2="${markerX + 2}"
+                y2="${markerY}"
+                stroke="#000000"
+                stroke-width="1"
+            />
+
+            <line
+                x1="${markerX}"
+                y1="${markerY - 2}"
+                x2="${markerX}"
+                y2="${markerY + 2}"
+                stroke="#000000"
+                stroke-width="1"
+            />
+
             <text
                 x="${margin.left + plotWidth / 2}"
                 y="${height - 5}"
@@ -452,6 +492,32 @@ function generateYear4CoursePlot() {
                 font-size="10"
             >Overall Degree Grade (%)</text>
         </svg>
+
+        <div style="
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 0.85em;
+            margin-top: 8px;
+        ">
+            <span style="
+                display: inline-block;
+                width: 10px;
+                height: 10px;
+                background: #3b82f6;
+                border: 2px solid white;
+                border-radius: 50%;
+            "></span>
+
+            <span>
+                Current prediction:
+                <strong>${current.average.toFixed(1)}%</strong>
+                average remaining assignment mark →
+                <strong>${getCourseScenarioGrade(current.average).toFixed(1)}%</strong>
+                overall degree grade
+            </span>
+        </div>
     `;
 }
 
@@ -624,7 +690,6 @@ async function refreshGrades() {
 
 function updateUniPage() {
     refreshGrades();
-    generateTimetable();
     generateDeadlines();
     renderYear4Sliders();
     generateModuleDescription();
